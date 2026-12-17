@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnpamCloud Vault — Sistem Penyimpanan Bucket Akademik</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F2FA;
+      color: #1B152E;
+    }
+    .top-banner-bg {
+      background: linear-gradient(125deg, #1E1338 0%, #3B1E78 52%, #5B21B6 100%);
+    }
+    .violet-gradient {
+      background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+    }
+    .violet-gradient:hover {
+      background: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%);
+    }
+    .drop-active {
+      border-color: #7C3AED !important;
+      background-color: #EDE9FE !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased flex flex-col">
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+    <div class="flex items-center gap-2.5 rounded-xl bg-[#1E1338] px-4 py-3 text-xs font-medium text-white shadow-xl">
+      <span class="h-2 w-2 rounded-full bg-violet-400"></span>
+      <span id="toastMsg">Berhasil</span>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR (Distinct Horizontal Top-Bar Architecture) -->
+  <header class="top-banner-bg text-white shadow-md">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 backdrop-blur-xs">
+          <svg class="h-5 w-5 text-violet-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight sm:text-lg">UnpamCloud Vault</h1>
+            <span class="rounded-full bg-violet-400/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200 border border-violet-300/30">Object Bucket Storage</span>
+          </div>
+          <p class="text-xs text-violet-200/80">Infrastruktur Penyimpanan Dokumen Akademik Terpusat</p>
+        </div>
+      </div>
+
+      <!-- Global Search & Top Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 sm:w-64 lg:w-72">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Cari file atau folder..." class="w-full rounded-xl border border-white/20 bg-white/10 py-2 pl-8 pr-3 text-xs text-white placeholder-violet-200/70 outline-none transition focus:border-violet-300 focus:bg-white/15" />
+        </div>
+
+        <button type="button" id="btnOpenNewBucket" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#3B1E78] shadow-xs transition hover:bg-violet-50">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Buat Bucket</span>
+        </button>
+
+        <button type="button" id="btnOpenSchema" class="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span>Database &amp; API</span>
+        </button>
+
+        <button type="button" id="btnOpenSettings" class="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Identitas & Kuota</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6">
+    <!-- SECTION 1: HORIZONTAL BUCKET CARDS CAROUSEL / GRID -->
+    <section aria-label="Daftar Bucket Storage">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-bold uppercase tracking-wider text-violet-900/70">Pilih Bucket Penyimpanan (<span id="bucketTotalBadge">5</span>)</div>
+        <div class="flex items-center gap-2 text-xs">
+          <label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-600">
+            <input type="checkbox" id="searchAllBucketsChk" class="rounded border-violet-300 text-violet-600 focus:ring-violet-500" />
+            <span>Pencarian lintas semua bucket</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="bucketCardsGrid" class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"></div>
+    </section>
+
+    <!-- SECTION 2: 2-COLUMN WORKSPACE (LEFT: EXPLORER, RIGHT: UPLOAD & CLOUD INSPECTOR) -->
+    <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- LEFT 8 COLS: DIRECTORY & FILE EXPLORER -->
+      <section class="lg:col-span-8 flex flex-col rounded-2xl border border-violet-200/80 bg-white p-5 shadow-xs">
+        <!-- Explorer Header -->
+        <div class="flex flex-col gap-3 border-b border-violet-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="activeBucketTitle" class="text-lg font-extrabold text-[#1B152E]">bucket-akademik</h2>
+              <span id="activeBucketSub" class="rounded-md bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800">Penyimpanan data mahasiswa</span>
+            </div>
+            <nav id="breadcrumbBar" class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-violet-700"></nav>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnOpenNewFolder" class="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-2 text-xs font-semibold text-violet-900 transition hover:bg-violet-100">
+              <svg class="h-3.5 w-3.5 text-violet-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                <line x1="12" y1="11" x2="12" y2="17"></line>
+                <line x1="9" y1="14" x2="15" y2="14"></line>
+              </svg>
+              <span>Folder Baru</span>
+            </button>
+
+            <button type="button" id="btnOpenDeleteBucket" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/60 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Hapus Bucket</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <button type="button" data-ftype="ALL" class="ftype-btn rounded-lg bg-[#5B21B6] px-2.5 py-1 font-semibold text-white transition">Semua</button>
+            <button type="button" data-ftype="PDF" class="ftype-btn rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-600 transition hover:bg-violet-50">PDF</button>
+            <button type="button" data-ftype="DOCX" class="ftype-btn rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-600 transition hover:bg-violet-50">DOCX</button>
+            <button type="button" data-ftype="XLSX" class="ftype-btn rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-600 transition hover:bg-violet-50">XLSX</button>
+            <button type="button" data-ftype="JPG" class="ftype-btn rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-600 transition hover:bg-violet-50">JPG</button>
+          </div>
+
+          <span id="itemSummaryLabel" class="text-[11px] font-medium text-slate-400">Menampilkan 4 folder</span>
+        </div>
+
+        <!-- Object Cards / Rows List -->
+        <div id="explorerList" class="mt-4 space-y-2"></div>
+
+        <div id="emptyState" class="hidden my-8 rounded-2xl border border-dashed border-violet-200 bg-violet-50/30 py-10 text-center text-xs text-slate-400">
+          Folder ini masih kosong. Unggah file di panel kanan atau buat folder baru.
+        </div>
+      </section>
+
+      <!-- RIGHT 4 COLS: UPLOAD PANEL, QUOTA & ACTIVITY LOG -->
+      <aside class="lg:col-span-4 space-y-4">
+        <!-- Upload Card -->
+        <div class="rounded-2xl border border-violet-200/80 bg-white p-5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#1B152E]">Unggah Dokumen</h3>
+            <span class="rounded bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-700">Maks 25 MB</span>
+          </div>
+          <p id="uploadTargetHint" class="mt-1 text-[11px] text-slate-500">Tujuan: bucket-akademik/</p>
+
+          <div id="dropZone" class="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-violet-300 bg-violet-50/50 px-4 py-6 text-center transition hover:border-violet-600 hover:bg-violet-50">
+            <div class="violet-gradient flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="mt-2.5 text-xs font-bold text-[#1B152E]">Tarik & lepas file di sini</div>
+            <div class="mt-0.5 text-[11px] text-slate-500">PDF, DOCX, XLSX, atau JPG</div>
+            <button type="button" id="btnTriggerUpload" class="violet-gradient mt-3 rounded-lg px-4 py-1.5 text-xs font-semibold text-white shadow-2xs transition">
+              Unggah File
+            </button>
+          </div>
+          <input type="file" id="hiddenFileInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg" class="hidden" />
+        </div>
+
+        <!-- Quota & Summary Card -->
+        <div class="rounded-2xl border border-violet-200/80 bg-white p-5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#1B152E]">Kuota Penyimpanan</h3>
+            <span id="quotaPercentBadge" class="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-800">0.1%</span>
+          </div>
+          <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-violet-100">
+            <div id="quotaProgressBar" class="violet-gradient h-full rounded-full transition-all duration-300" style="width: 3%;"></div>
+          </div>
+          <div class="mt-2 flex justify-between text-[11px] text-slate-500">
+            <span id="totalUsageText">Terpakai: 0.15 MB</span>
+            <span id="quotaLimitText">Batas: 500 MB</span>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2 border-t border-violet-100 pt-3 text-center">
+            <div class="rounded-lg bg-violet-50/70 p-2">
+              <div id="statBuckets" class="text-sm font-extrabold text-violet-900">5</div>
+              <div class="text-[10px] text-slate-500">Bucket</div>
+            </div>
+            <div class="rounded-lg bg-violet-50/70 p-2">
+              <div id="statFolders" class="text-sm font-extrabold text-violet-900">16</div>
+              <div class="text-[10px] text-slate-500">Folder</div>
+            </div>
+            <div class="rounded-lg bg-violet-50/70 p-2">
+              <div id="statFiles" class="text-sm font-extrabold text-violet-900">16</div>
+              <div class="text-[10px] text-slate-500">Dokumen</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Log Card -->
+        <div class="rounded-2xl border border-violet-200/80 bg-white p-5 shadow-xs">
+          <h3 class="text-sm font-bold text-[#1B152E]">Aktivitas Cloud Terbaru</h3>
+          <ul id="activityLogList" class="mt-2.5 space-y-2 text-[11px] text-slate-600"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-8 border-t border-violet-200/70 bg-white/80 py-4 text-xs text-slate-500">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div>
+        <span id="footerStudentIdentity" class="font-bold text-[#1B152E]">[NAMA] | [NIM] | [KELAS]</span>
+        <span> · UAS Cloud Computing · Sistem Informasi S-1, Universitas Pamulang</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px]">
+        <span>Penyimpanan: IndexedDB Lokal</span>
+        <span>·</span>
+        <button type="button" id="btnResetDemo" class="font-semibold text-violet-700 hover:underline">Reset Data Awal</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: BUAT BUCKET -->
+  <div id="modalNewBucket" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl">
+      <h3 class="text-sm font-bold text-[#1B152E]">Buat Bucket Baru</h3>
+      <form id="formNewBucket" class="mt-3.5 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#1B152E]">Nama Bucket</label>
+          <input type="text" id="inputBucketName" required placeholder="contoh: bucket-praktikum" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1B152E]">Deskripsi Fungsi</label>
+          <input type="text" id="inputBucketDesc" placeholder="contoh: Penyimpanan tugas akhir" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalNewBucket" class="rounded-xl border border-violet-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="violet-gradient rounded-xl px-4 py-1.5 text-xs font-semibold text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FOLDER BARU -->
+  <div id="modalNewFolder" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl">
+      <h3 class="text-sm font-bold text-[#1B152E]">Buat Folder Baru</h3>
+      <p id="newFolderTargetLabel" class="mt-1 text-xs text-slate-500"></p>
+      <form id="formNewFolder" class="mt-3.5 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#1B152E]">Nama Folder</label>
+          <input type="text" id="inputFolderName" required placeholder="contoh: Data_Mahasiswa" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalNewFolder" class="rounded-xl border border-violet-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="violet-gradient rounded-xl px-4 py-1.5 text-xs font-semibold text-white">Buat Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GANTI NAMA -->
+  <div id="modalRename" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl">
+      <h3 id="renameModalTitle" class="text-sm font-bold text-[#1B152E]">Ganti Nama</h3>
+      <form id="formRename" class="mt-3 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#1B152E]">Nama Baru</label>
+          <input type="text" id="inputRenameValue" required class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalRename" class="rounded-xl border border-violet-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="violet-gradient rounded-xl px-4 py-1.5 text-xs font-semibold text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: HAPUS BUCKET -->
+  <div id="modalDeleteBucket" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl">
+      <h3 class="text-sm font-bold text-rose-600">Hapus Bucket?</h3>
+      <p id="deleteBucketText" class="mt-1.5 text-xs leading-relaxed text-slate-600"></p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" data-close="modalDeleteBucket" class="rounded-xl border border-violet-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600">Batal</button>
+        <button type="button" id="btnConfirmDeleteBucket" class="rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IDENTITAS & KUOTA -->
+  <div id="modalSettings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-md rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl">
+      <h3 class="text-sm font-bold text-[#1B152E]">Identitas Mahasiswa & Kuota Cloud</h3>
+      <form id="formSettings" class="mt-3.5 space-y-3">
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div>
+            <label class="block text-xs font-medium text-[#1B152E]">Nama</label>
+            <input type="text" id="inputStudentName" placeholder="[NAMA]" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1B152E]">NIM</label>
+            <input type="text" id="inputStudentNim" placeholder="[NIM]" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1B152E]">Kelas</label>
+            <input type="text" id="inputStudentClass" placeholder="[KELAS]" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#1B152E]">Kuota Simulasi (MB)</label>
+          <input type="number" id="inputQuotaMb" min="10" max="10000" value="500" class="mt-1 w-full rounded-xl border border-violet-200 px-3 py-2 text-xs outline-none focus:border-violet-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalSettings" class="rounded-xl border border-violet-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="violet-gradient rounded-xl px-4 py-1.5 text-xs font-semibold text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL FILE -->
+  <div id="modalFileDetail" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-md rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl">
+      <div class="flex items-start justify-between border-b border-violet-100 pb-3">
+        <div>
+          <h3 id="detailFileName" class="text-sm font-bold text-[#1B152E]">Detail File</h3>
+          <p id="detailFileMeta" class="mt-0.5 text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" data-close="modalFileDetail" class="rounded-lg p-1 text-slate-400 hover:bg-violet-50">✕</button>
+      </div>
+      <div id="detailFilePreview" class="mt-4 rounded-xl border border-violet-100 bg-violet-50/40 p-4 text-center text-xs text-slate-600"></div>
+      <div class="mt-3 rounded-xl border border-violet-100 bg-slate-50 p-2.5">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Public Object Link</div>
+        <div class="mt-1 flex items-center justify-between gap-2">
+          <code id="detailPublicUrl" class="truncate text-[11px] text-violet-700"></code>
+          <button type="button" id="btnCopyPublicUrl" class="shrink-0 rounded-lg bg-violet-100 px-2.5 py-1 text-[10px] font-semibold text-violet-800 hover:bg-violet-200">Salin</button>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" data-close="modalFileDetail" class="rounded-xl border border-violet-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600">Tutup</button>
+        <button type="button" id="btnDownloadDetailFile" class="violet-gradient rounded-xl px-4 py-1.5 text-xs font-semibold text-white">Unduh File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ARSITEKTUR DATABASE & REST API -->
+  <div id="modalSchema" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs">
+    <div class="w-full max-w-2xl rounded-2xl border border-violet-200 bg-white p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-violet-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-[#1B152E]">Arsitektur Sistem, Database SQLite &amp; REST API</h3>
+          <p class="mt-0.5 text-[11px] text-slate-500">Mode Penyimpanan Aktif: <span id="dbModeBadge" class="font-semibold text-violet-700">Browser IndexedDB (Preview)</span></p>
+        </div>
+        <button type="button" data-close="modalSchema" class="rounded-lg p-1 text-slate-400 hover:bg-violet-50">✕</button>
+      </div>
+      <div class="mt-3 space-y-3 text-xs">
+        <div class="rounded-xl border border-violet-100 bg-violet-50/50 p-3.5">
+          <div class="font-bold text-[#1B152E] mb-1.5">Skema 5 Tabel Database Relasional (schema.sql)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono text-slate-700">
+            <div class="rounded-lg bg-white p-2 border border-violet-100"><strong class="text-violet-700">buckets</strong>: id, name (PK), description, created_at</div>
+            <div class="rounded-lg bg-white p-2 border border-violet-100"><strong class="text-violet-700">folders</strong>: id, bucket_name (FK), name, created_at</div>
+            <div class="rounded-lg bg-white p-2 border border-violet-100"><strong class="text-violet-700">files</strong>: id, bucket_name, folder_name, name, ext, size_bytes, public_url</div>
+            <div class="rounded-lg bg-white p-2 border border-violet-100"><strong class="text-violet-700">system_settings</strong> &amp; <strong class="text-violet-700">activity_logs</strong></div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div class="font-bold text-[#1B152E] mb-1.5">Endpoint REST API (Express.js + Multer + SQLite)</div>
+          <ul class="space-y-1 font-mono text-[11px] text-slate-700">
+            <li><span class="rounded bg-emerald-100 px-1.5 py-0.5 font-bold text-emerald-800">GET</span> /api/state — Ambil data bucket, folder, file &amp; log</li>
+            <li><span class="rounded bg-violet-100 px-1.5 py-0.5 font-bold text-violet-800">POST</span> /api/buckets &amp; /api/buckets/:bucket/folders</li>
+            <li><span class="rounded bg-violet-100 px-1.5 py-0.5 font-bold text-violet-800">POST</span> /api/buckets/:bucket/upload — Unggah file ke storage &amp; DB</li>
+            <li><span class="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-800">PATCH</span> /api/buckets/:bucket/rename &amp; <span class="rounded bg-rose-100 px-1.5 py-0.5 font-bold text-rose-800">DELETE</span> /api/buckets/:bucket/...</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button type="button" data-close="modalSchema" class="violet-gradient rounded-xl px-4 py-1.5 text-xs font-semibold text-white">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DB_NAME = 'UnpamCloudVaultDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'vault_state';
+      const STATE_KEY = 'state_v1';
+      const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
+      function formatNowIndo() {
+        const d = new Date();
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function createDefaultState() {
+        const ts = formatNowIndo();
+        return {
+          quotaMb: 500,
+          studentName: '[NAMA]',
+          studentNim: '[NIM]',
+          studentClass: '[KELAS]',
+          logs: [
+            { text: 'Inisialisasi 5 bucket akademik selesai', time: ts },
+            { text: '16 dokumen awal siap diakses publik', time: ts }
+          ],
+          buckets: [
+            {
+              name: 'bucket-akademik',
+              desc: 'Penyimpanan data mahasiswa',
+              folders: [
+                { name: 'Data_Mahasiswa', updatedAt: ts },
+                { name: 'Data_Nilai', updatedAt: ts },
+                { name: 'Kartu_Rencana_Studi', updatedAt: ts },
+                { name: 'Transkrip_Nilai', updatedAt: ts }
+              ],
+              files: [
+                { id: 'f1', name: 'Data_Mahasiswa_SI_2026.xlsx', folder: 'Data_Mahasiswa', ext: 'XLSX', size: 12288, updatedAt: ts },
+                { id: 'f2', name: 'Rekap_Nilai_Cloud_Computing.xlsx', folder: 'Data_Nilai', ext: 'XLSX', size: 9216, updatedAt: ts },
+                { id: 'f3', name: 'KRS_Semester_Gasal_2026.pdf', folder: 'Kartu_Rencana_Studi', ext: 'PDF', size: 15360, updatedAt: ts },
+                { id: 'f4', name: 'Transkrip_Nilai_Akademik.pdf', folder: 'Transkrip_Nilai', ext: 'PDF', size: 14336, updatedAt: ts }
+              ]
+            },
+            {
+              name: 'bucket-dosen',
+              desc: 'Penyimpanan data dosen',
+              folders: [
+                { name: 'Data_Dosen', updatedAt: ts },
+                { name: 'RPS', updatedAt: ts },
+                { name: 'Materi_Pengajaran', updatedAt: ts }
+              ],
+              files: [
+                { id: 'f5', name: 'Data_Dosen_Pengampu.pdf', folder: 'Data_Dosen', ext: 'PDF', size: 11264, updatedAt: ts },
+                { id: 'f6', name: 'RPS_Cloud_Computing.docx', folder: 'RPS', ext: 'DOCX', size: 10240, updatedAt: ts },
+                { id: 'f7', name: 'Diagram_Materi_Pengajaran.jpg', folder: 'Materi_Pengajaran', ext: 'JPG', size: 16384, updatedAt: ts }
+              ]
+            },
+            {
+              name: 'bucket-materi',
+              desc: 'Penyimpanan materi perkuliahan',
+              folders: [
+                { name: 'Modul_Cloud', updatedAt: ts },
+                { name: 'Praktikum_Storage', updatedAt: ts },
+                { name: 'Referensi_Jurnal', updatedAt: ts }
+              ],
+              files: [
+                { id: 'f8', name: 'Modul_01_Pengantar_Cloud.pdf', folder: 'Modul_Cloud', ext: 'PDF', size: 14336, updatedAt: ts },
+                { id: 'f9', name: 'Panduan_Bucket_Storage.docx', folder: 'Praktikum_Storage', ext: 'DOCX', size: 8192, updatedAt: ts },
+                { id: 'f10', name: 'Arsitektur_Object_Storage.jpg', folder: 'Referensi_Jurnal', ext: 'JPG', size: 11264, updatedAt: ts }
+              ]
+            },
+            {
+              name: 'bucket-administrasi',
+              desc: 'Dokumen administrasi',
+              folders: [
+                { name: 'Surat_Tugas', updatedAt: ts },
+                { name: 'Jadwal_Ujian', updatedAt: ts },
+                { name: 'Berita_Acara', updatedAt: ts }
+              ],
+              files: [
+                { id: 'f11', name: 'Surat_Tugas_UAS_2026.pdf', folder: 'Surat_Tugas', ext: 'PDF', size: 7168, updatedAt: ts },
+                { id: 'f12', name: 'Jadwal_UAS_Gasal.xlsx', folder: 'Jadwal_Ujian', ext: 'XLSX', size: 6144, updatedAt: ts },
+                { id: 'f13', name: 'Berita_Acara_Praktikum.docx', folder: 'Berita_Acara', ext: 'DOCX', size: 5120, updatedAt: ts }
+              ]
+            },
+            {
+              name: 'bucket-arsip',
+              desc: 'Penyimpanan arsip akademik',
+              folders: [
+                { name: 'Arsip_2025', updatedAt: ts },
+                { name: 'Arsip_2026', updatedAt: ts },
+                { name: 'Dokumentasi_Kegiatan', updatedAt: ts }
+              ],
+              files: [
+                { id: 'f14', name: 'Arsip_Akademik_2025.pdf', folder: 'Arsip_2025', ext: 'PDF', size: 8192, updatedAt: ts },
+                { id: 'f15', name: 'Rekap_Arsip_2026.xlsx', folder: 'Arsip_2026', ext: 'XLSX', size: 5120, updatedAt: ts },
+                { id: 'f16', name: 'Foto_Dokumentasi_Kampus.jpg', folder: 'Dokumentasi_Kegiatan', ext: 'JPG', size: 4096, updatedAt: ts }
+              ]
+            }
+          ]
+        };
+      }
+
+      let state = createDefaultState();
+      let activeBucketName = 'bucket-akademik';
+      let activeFolder = '';
+      let searchQuery = '';
+      let searchAllBuckets = false;
+      let fileTypeFilter = 'ALL';
+      let inspectingFile = null;
+      let inspectingBucketName = '';
+      let renameTarget = null;
+
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async function loadStateFromDb() {
+        try {
+          const db = await openDb();
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+          req.onsuccess = () => {
+            if (req.result && Array.isArray(req.result.buckets) && req.result.buckets.length > 0) {
+              state = req.result;
+              if (!state.buckets.some((b) => b.name === activeBucketName)) {
+                activeBucketName = state.buckets[0].name;
+              }
+              renderAll();
+            }
+          };
+        } catch (_) {}
+      }
+
+      async function saveStateToDb() {
+        try {
+          const db = await openDb();
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(state, STATE_KEY);
+        } catch (_) {}
+      }
+
+      function addActivityLog(text) {
+        if (!Array.isArray(state.logs)) state.logs = [];
+        state.logs.unshift({ text, time: formatNowIndo() });
+        state.logs = state.logs.slice(0, 6);
+      }
+
+      function fmtMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function fmtSize(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(window.__t);
+        window.__t = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function getActiveBucket() {
+        return state.buckets.find((b) => b.name === activeBucketName) || state.buckets[0] || null;
+      }
+
+      function normalizeExt(ext) {
+        const u = (ext || '').toUpperCase();
+        return u === 'JPEG' ? 'JPG' : u;
+      }
+
+      function getExtColor(ext) {
+        const e = normalizeExt(ext);
+        if (e === 'PDF') return 'bg-rose-50 text-rose-700 border border-rose-200';
+        if (e === 'DOCX') return 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+        if (e === 'XLSX') return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        if (e === 'JPG') return 'bg-amber-50 text-amber-800 border border-amber-200';
+        return 'bg-violet-50 text-violet-700 border border-violet-200';
+      }
+
+      function renderBucketCardsAndStats() {
+        const grid = document.getElementById('bucketCardsGrid');
+        grid.innerHTML = '';
+
+        let totalBytes = 0;
+        let totalFolders = 0;
+        let totalFiles = 0;
+
+        state.buckets.forEach((b) => {
+          const bBytes = b.files.reduce((s, f) => s + (f.size || 0), 0);
+          totalBytes += bBytes;
+          totalFolders += b.folders.length;
+          totalFiles += b.files.length;
+
+          const isActive = b.name === activeBucketName;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = isActive
+            ? 'flex flex-col justify-between rounded-2xl border-2 border-[#6D28D9] bg-white p-3.5 text-left shadow-sm transition'
+            : 'flex flex-col justify-between rounded-2xl border border-violet-200/80 bg-white/90 p-3.5 text-left transition hover:border-violet-400 hover:bg-white';
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg ${isActive ? 'violet-gradient text-white' : 'bg-violet-100 text-violet-700'}">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                  </svg>
+                </span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${isActive ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-600'}">${b.files.length} file</span>
+              </div>
+              <div class="mt-2.5 truncate text-xs font-extrabold text-[#1B152E]">${b.name}</div>
+              <div class="mt-0.5 line-clamp-1 text-[11px] text-slate-500">${b.desc || 'Cloud bucket'}</div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between border-t border-violet-50 pt-2 text-[10px] font-medium text-slate-400">
+              <span>${b.folders.length} folder</span>
+              <span>${fmtSize(bBytes)}</span>
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            activeBucketName = b.name;
+            activeFolder = '';
+            renderAll();
+          });
+          grid.appendChild(card);
+        });
+
+        document.getElementById('bucketTotalBadge').textContent = state.buckets.length;
+        document.getElementById('statBuckets').textContent = state.buckets.length;
+        document.getElementById('statFolders').textContent = totalFolders;
+        document.getElementById('statFiles').textContent = totalFiles;
+
+        const quotaBytes = (state.quotaMb || 500) * 1024 * 1024;
+        const pct = (totalBytes / quotaBytes) * 100;
+        document.getElementById('quotaPercentBadge').textContent = `${pct < 0.1 ? '<0.1' : pct.toFixed(1)}%`;
+        document.getElementById('quotaProgressBar').style.width = `${Math.min(100, Math.max(3, pct))}%`;
+        document.getElementById('totalUsageText').textContent = `Terpakai: ${fmtMB(totalBytes)}`;
+        document.getElementById('quotaLimitText').textContent = `Batas: ${state.quotaMb || 500} MB`;
+      }
+
+      function renderExplorer() {
+        const b = getActiveBucket();
+        if (!b) return;
+
+        document.getElementById('activeBucketTitle').textContent = b.name;
+        document.getElementById('activeBucketSub').textContent = b.desc || 'Penyimpanan dokumen';
+
+        const bar = document.getElementById('breadcrumbBar');
+        bar.innerHTML = '';
+        const rootBtn = document.createElement('button');
+        rootBtn.type = 'button';
+        rootBtn.textContent = b.name;
+        rootBtn.className = 'hover:underline text-violet-700';
+        rootBtn.addEventListener('click', () => {
+          activeFolder = '';
+          renderAll();
+        });
+        bar.appendChild(rootBtn);
+
+        if (activeFolder) {
+          const sep = document.createElement('span');
+          sep.textContent = '/';
+          sep.className = 'text-slate-400';
+          bar.appendChild(sep);
+
+          const cur = document.createElement('span');
+          cur.textContent = activeFolder;
+          cur.className = 'text-[#1B152E]';
+          bar.appendChild(cur);
+        }
+
+        const targetPath = activeFolder ? `${b.name}/${activeFolder}/` : `${b.name}/`;
+        document.getElementById('uploadTargetHint').textContent = `Tujuan unggah: ${targetPath}`;
+        document.getElementById('footerStudentIdentity').textContent =
+          `${state.studentName || '[NAMA]'} | ${state.studentNim || '[NIM]'} | ${state.studentClass || '[KELAS]'}`;
+
+        // Filter items
+        let rows = [];
+        const hasFilter = Boolean(searchQuery) || fileTypeFilter !== 'ALL';
+        const targetBuckets = (hasFilter && searchAllBuckets) ? state.buckets : [b];
+
+        if (hasFilter) {
+          targetBuckets.forEach((tb) => {
+            if (fileTypeFilter === 'ALL' && searchQuery) {
+              tb.folders.forEach((f) => {
+                if (f.name.toLowerCase().includes(searchQuery)) {
+                  rows.push({ kind: 'folder', bucketName: tb.name, folderObj: f });
+                }
+              });
+            }
+            tb.files.forEach((file) => {
+              const matchQ = !searchQuery || file.name.toLowerCase().includes(searchQuery);
+              const matchT = fileTypeFilter === 'ALL' || normalizeExt(file.ext) === fileTypeFilter;
+              if (matchQ && matchT) {
+                rows.push({ kind: 'file', bucketName: tb.name, file });
+              }
+            });
+          });
+        } else if (!activeFolder) {
+          b.folders.forEach((f) => rows.push({ kind: 'folder', bucketName: b.name, folderObj: f }));
+          b.files.filter((f) => !f.folder).forEach((file) => rows.push({ kind: 'file', bucketName: b.name, file }));
+        } else {
+          b.files.filter((f) => f.folder === activeFolder).forEach((file) => rows.push({ kind: 'file', bucketName: b.name, file }));
+        }
+
+        const listEl = document.getElementById('explorerList');
+        const emptyEl = document.getElementById('emptyState');
+        listEl.innerHTML = '';
+
+        document.getElementById('itemSummaryLabel').textContent = `Menampilkan ${rows.length} item`;
+
+        if (rows.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        rows.forEach((r) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 rounded-xl border border-violet-100 bg-[#FCFBFF] px-3.5 py-2.5 transition hover:border-violet-300 hover:bg-violet-50/50';
+
+          if (r.kind === 'folder') {
+            const f = r.folderObj;
+            const tb = state.buckets.find((x) => x.name === r.bucketName);
+            const fCount = tb ? tb.files.filter((x) => x.folder === f.name).length : 0;
+
+            row.innerHTML = `
+              <button type="button" class="open-folder flex min-w-0 flex-1 items-center gap-3 text-left">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="truncate text-xs font-bold text-[#1B152E] hover:text-violet-700">${f.name}</div>
+                  <div class="text-[11px] text-slate-400">Folder · ${fCount} dokumen · ${f.updatedAt}</div>
+                </div>
+              </button>
+              <div class="flex shrink-0 items-center gap-1">
+                <button type="button" title="Ubah nama" class="rename-btn rounded-lg p-1.5 text-slate-400 hover:bg-violet-100 hover:text-violet-700">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button type="button" title="Hapus folder" class="del-btn rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            `;
+
+            row.querySelector('.open-folder').addEventListener('click', () => {
+              activeBucketName = r.bucketName;
+              activeFolder = f.name;
+              searchQuery = '';
+              fileTypeFilter = 'ALL';
+              document.getElementById('searchInput').value = '';
+              syncTypeButtons();
+              renderAll();
+            });
+
+            row.querySelector('.rename-btn').addEventListener('click', () => {
+              renameTarget = { kind: 'folder', bucketName: r.bucketName, oldName: f.name };
+              document.getElementById('renameModalTitle').textContent = `Ganti Nama Folder (${f.name})`;
+              document.getElementById('inputRenameValue').value = f.name;
+              openModal('modalRename');
+            });
+
+            row.querySelector('.del-btn').addEventListener('click', () => {
+              const targetB = state.buckets.find((x) => x.name === r.bucketName);
+              if (!targetB) return;
+              targetB.folders = targetB.folders.filter((x) => x.name !== f.name);
+              targetB.files = targetB.files.filter((x) => x.folder !== f.name);
+              addActivityLog(`Folder ${f.name} dihapus dari ${r.bucketName}`);
+              saveStateToDb();
+              renderAll();
+              showToast(`Folder ${f.name} dihapus`);
+            });
+          } else {
+            const file = r.file;
+            const loc = file.folder ? `${r.bucketName}/${file.folder}` : r.bucketName;
+
+            row.innerHTML = `
+              <button type="button" class="view-file flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[10px] font-extrabold ${getExtColor(file.ext)}">${normalizeExt(file.ext)}</span>
+                <div class="min-w-0">
+                  <div class="truncate text-xs font-bold text-[#1B152E] hover:text-violet-700">${file.name}</div>
+                  <div class="truncate text-[11px] text-slate-400">${loc} · ${fmtSize(file.size)} · ${file.updatedAt}</div>
+                </div>
+              </button>
+              <div class="flex shrink-0 items-center gap-1">
+                <button type="button" title="Ubah nama" class="rename-btn rounded-lg p-1.5 text-slate-400 hover:bg-violet-100 hover:text-violet-700">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button type="button" title="Hapus file" class="del-btn rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            `;
+
+            row.querySelector('.view-file').addEventListener('click', () => openFileDetail(r.bucketName, file));
+            row.querySelector('.rename-btn').addEventListener('click', () => {
+              renameTarget = { kind: 'file', bucketName: r.bucketName, fileId: file.id };
+              document.getElementById('renameModalTitle').textContent = 'Ganti Nama File';
+              document.getElementById('inputRenameValue').value = file.name;
+              openModal('modalRename');
+            });
+            row.querySelector('.del-btn').addEventListener('click', () => {
+              const targetB = state.buckets.find((x) => x.name === r.bucketName);
+              if (!targetB) return;
+              targetB.files = targetB.files.filter((x) => x.id !== file.id);
+              addActivityLog(`File ${file.name} dihapus`);
+              saveStateToDb();
+              renderAll();
+              showToast(`File ${file.name} dihapus`);
+            });
+          }
+
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderActivityLogs() {
+        const ul = document.getElementById('activityLogList');
+        ul.innerHTML = '';
+        (state.logs || []).forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start justify-between gap-2 border-b border-violet-50 pb-1.5 last:border-b-0';
+          li.innerHTML = `<span class="text-slate-700">${item.text}</span><span class="shrink-0 text-[10px] text-slate-400">${item.time.split(', ')[1] || ''}</span>`;
+          ul.appendChild(li);
+        });
+      }
+
+      function syncTypeButtons() {
+        document.querySelectorAll('.ftype-btn').forEach((btn) => {
+          const active = btn.dataset.ftype === fileTypeFilter;
+          btn.className = active
+            ? 'ftype-btn rounded-lg bg-[#5B21B6] px-2.5 py-1 font-semibold text-white transition'
+            : 'ftype-btn rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-600 transition hover:bg-violet-50';
+        });
+      }
+
+      function openFileDetail(bucketName, file) {
+        inspectingFile = file;
+        inspectingBucketName = bucketName;
+        document.getElementById('detailFileName').textContent = file.name;
+        document.getElementById('detailFileMeta').textContent =
+          `${bucketName}/${file.folder || ''} · ${normalizeExt(file.ext)} · ${fmtSize(file.size)} · ${file.updatedAt}`;
+
+        const folderSeg = file.folder ? `${file.folder}/` : '';
+        document.getElementById('detailPublicUrl').textContent =
+          `https://vault.cloud-unpam.ac.id/${bucketName}/${folderSeg}${encodeURIComponent(file.name)}`;
+
+        const prev = document.getElementById('detailFilePreview');
+        if (file.dataUrl && normalizeExt(file.ext) === 'JPG') {
+          prev.innerHTML = `<img src="${file.dataUrl}" alt="${file.name}" class="mx-auto max-h-56 rounded-lg object-contain" />`;
+        } else {
+          prev.innerHTML = `
+            <div class="py-5">
+              <div class="mx-auto mb-2 inline-flex rounded-lg px-3 py-1.5 text-xs font-bold ${getExtColor(file.ext)}">${normalizeExt(file.ext)}</div>
+              <div class="font-bold text-[#1B152E]">${file.name}</div>
+              <div class="mt-1 text-[11px] text-slate-500">Tersimpan di ${bucketName}/${file.folder || ''}</div>
+            </div>
+          `;
+        }
+        openModal('modalFileDetail');
+      }
+
+      function handleFilesUpload(fileList) {
+        const b = getActiveBucket();
+        if (!b || !fileList || fileList.length === 0) return;
+
+        const allowed = ['PDF', 'DOCX', 'XLSX', 'JPG', 'JPEG'];
+        let count = 0;
+
+        Array.from(fileList).forEach((f) => {
+          const ext = (f.name.split('.').pop() || '').toUpperCase();
+          if (!allowed.includes(ext)) {
+            showToast(`Format .${ext} tidak didukung (gunakan PDF, DOCX, XLSX, JPG)`);
+            return;
+          }
+          if (f.size > MAX_FILE_BYTES) {
+            showToast(`${f.name} melebihi batas 25 MB`);
+            return;
+          }
+
+          count += 1;
+          const targetFolder = activeFolder || (b.folders[0] ? b.folders[0].name : '');
+          const entry = {
+            id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: f.name,
+            folder: targetFolder,
+            ext: normalizeExt(ext),
+            size: f.size || 2048,
+            updatedAt: formatNowIndo()
+          };
+
+          if (['JPG', 'JPEG'].includes(ext) && f.size <= 3 * 1024 * 1024) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              entry.dataUrl = ev.target.result;
+              b.files.unshift(entry);
+              addActivityLog(`Unggah ${f.name} ke ${b.name}`);
+              saveStateToDb();
+              renderAll();
+            };
+            reader.readAsDataURL(f);
+          } else {
+            b.files.unshift(entry);
+            addActivityLog(`Unggah ${f.name} ke ${b.name}`);
+            saveStateToDb();
+            renderAll();
+          }
+        });
+
+        if (count > 0) {
+          showToast(`${count} file berhasil diunggah ke ${b.name}`);
+        }
+      }
+
+      function renderAll() {
+        renderBucketCardsAndStats();
+        renderExplorer();
+        renderActivityLogs();
+      }
+
+      // Listeners
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      document.getElementById('btnOpenNewBucket').addEventListener('click', () => {
+        document.getElementById('inputBucketName').value = '';
+        document.getElementById('inputBucketDesc').value = '';
+        openModal('modalNewBucket');
+      });
+
+      document.getElementById('formNewBucket').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('inputBucketName').value.trim().toLowerCase().replace(/\s+/g, '-');
+        if (!name) return;
+        if (state.buckets.some((b) => b.name === name)) {
+          showToast('Nama bucket sudah ada!');
+          return;
+        }
+        state.buckets.push({
+          name,
+          desc: document.getElementById('inputBucketDesc').value.trim() || 'Penyimpanan dokumen akademik',
+          folders: [],
+          files: []
+        });
+        activeBucketName = name;
+        activeFolder = '';
+        addActivityLog(`Bucket baru "${name}" dibuat`);
+        saveStateToDb();
+        closeModal('modalNewBucket');
+        renderAll();
+        showToast(`Bucket ${name} dibuat`);
+      });
+
+      document.getElementById('btnOpenNewFolder').addEventListener('click', () => {
+        const b = getActiveBucket();
+        if (!b) return;
+        document.getElementById('newFolderTargetLabel').textContent = `Bucket tujuan: ${b.name}`;
+        document.getElementById('inputFolderName').value = '';
+        openModal('modalNewFolder');
+      });
+
+      document.getElementById('formNewFolder').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const b = getActiveBucket();
+        const fName = document.getElementById('inputFolderName').value.trim().replace(/\s+/g, '_');
+        if (!b || !fName) return;
+        if (!b.folders.some((f) => f.name === fName)) {
+          b.folders.push({ name: fName, updatedAt: formatNowIndo() });
+          addActivityLog(`Folder "${fName}" dibuat di ${b.name}`);
+          saveStateToDb();
+        }
+        activeFolder = '';
+        closeModal('modalNewFolder');
+        renderAll();
+        showToast(`Folder ${fName} dibuat`);
+      });
+
+      document.getElementById('formRename').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!renameTarget) return;
+        const val = document.getElementById('inputRenameValue').value.trim();
+        if (!val) return;
+        const tb = state.buckets.find((x) => x.name === renameTarget.bucketName);
+        if (!tb) return;
+
+        if (renameTarget.kind === 'folder') {
+          const clean = val.replace(/\s+/g, '_');
+          const fObj = tb.folders.find((x) => x.name === renameTarget.oldName);
+          if (fObj) {
+            fObj.name = clean;
+            fObj.updatedAt = formatNowIndo();
+            tb.files.forEach((f) => { if (f.folder === renameTarget.oldName) f.folder = clean; });
+            if (activeFolder === renameTarget.oldName) activeFolder = clean;
+          }
+        } else {
+          const fileObj = tb.files.find((x) => x.id === renameTarget.fileId);
+          if (fileObj) {
+            fileObj.name = val;
+            fileObj.updatedAt = formatNowIndo();
+          }
+        }
+        addActivityLog(`Item diubah menjadi "${val}"`);
+        saveStateToDb();
+        closeModal('modalRename');
+        renderAll();
+        showToast('Nama berhasil diubah');
+      });
+
+      document.getElementById('btnOpenDeleteBucket').addEventListener('click', () => {
+        const b = getActiveBucket();
+        if (!b) return;
+        if (state.buckets.length <= 1) {
+          showToast('Minimal harus ada 1 bucket tersisa');
+          return;
+        }
+        document.getElementById('deleteBucketText').textContent =
+          `Hapus bucket "${b.name}" beserta seluruh folder (${b.folders.length}) dan file (${b.files.length}) di dalamnya?`;
+        openModal('modalDeleteBucket');
+      });
+
+      document.getElementById('btnConfirmDeleteBucket').addEventListener('click', () => {
+        const deleted = activeBucketName;
+        state.buckets = state.buckets.filter((b) => b.name !== deleted);
+        activeBucketName = state.buckets[0] ? state.buckets[0].name : '';
+        activeFolder = '';
+        addActivityLog(`Bucket "${deleted}" dihapus`);
+        saveStateToDb();
+        closeModal('modalDeleteBucket');
+        renderAll();
+        showToast(`Bucket ${deleted} dihapus`);
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('inputQuotaMb').value = state.quotaMb || 500;
+        document.getElementById('inputStudentName').value = state.studentName === '[NAMA]' ? '' : state.studentName;
+        document.getElementById('inputStudentNim').value = state.studentNim === '[NIM]' ? '' : state.studentNim;
+        document.getElementById('inputStudentClass').value = state.studentClass === '[KELAS]' ? '' : state.studentClass;
+        openModal('modalSettings');
+      });
+
+      document.getElementById('formSettings').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.quotaMb = Math.max(10, parseInt(document.getElementById('inputQuotaMb').value || '500', 10));
+        state.studentName = document.getElementById('inputStudentName').value.trim() || '[NAMA]';
+        state.studentNim = document.getElementById('inputStudentNim').value.trim() || '[NIM]';
+        state.studentClass = document.getElementById('inputStudentClass').value.trim() || '[KELAS]';
+        addActivityLog('Identitas mahasiswa & kuota diperbarui');
+        saveStateToDb();
+        closeModal('modalSettings');
+        renderAll();
+        showToast('Identitas & kuota disimpan');
+      });
+
+      document.getElementById('btnTriggerUpload').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('hiddenFileInput').click();
+      });
+
+      document.getElementById('hiddenFileInput').addEventListener('change', (e) => {
+        handleFilesUpload(e.target.files);
+        e.target.value = '';
+      });
+
+      const dropZone = document.getElementById('dropZone');
+      dropZone.addEventListener('click', () => document.getElementById('hiddenFileInput').click());
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drop-active');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drop-active');
+        handleFilesUpload(e.dataTransfer.files);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderExplorer();
+      });
+
+      document.getElementById('searchAllBucketsChk').addEventListener('change', (e) => {
+        searchAllBuckets = e.target.checked;
+        renderExplorer();
+      });
+
+      document.querySelectorAll('.ftype-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fileTypeFilter = btn.dataset.ftype;
+          syncTypeButtons();
+          renderExplorer();
+        });
+      });
+
+      document.getElementById('btnCopyPublicUrl').addEventListener('click', () => {
+        const urlText = document.getElementById('detailPublicUrl').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(urlText).then(() => showToast('Link publik disalin'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = urlText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Link publik disalin');
+        }
+      });
+
+      document.getElementById('btnDownloadDetailFile').addEventListener('click', () => {
+        if (!inspectingFile) return;
+        const url = inspectingFile.dataUrl || URL.createObjectURL(
+          new Blob([`Dokumen UnpamCloud Vault (${inspectingBucketName}): ${inspectingFile.name}`], { type: 'text/plain' })
+        );
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = inspectingFile.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`Mengunduh ${inspectingFile.name}`);
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        state = createDefaultState();
+        activeBucketName = 'bucket-akademik';
+        activeFolder = '';
+        searchQuery = '';
+        searchAllBuckets = false;
+        fileTypeFilter = 'ALL';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchAllBucketsChk').checked = false;
+        syncTypeButtons();
+        saveStateToDb();
+        renderAll();
+        showToast('Data praktikum dikembalikan ke awal');
+      });
+
+      document.getElementById('btnOpenSchema').addEventListener('click', () => {
+        openModal('modalSchema');
+      });
+
+      async function syncWithBackendServer() {
+        const host = window.location.hostname || '';
+        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const isSandboxedPreview = !host || host.includes('usercontent') || host.includes('webcontainer');
+        if (!isHttp || isSandboxedPreview) return;
+        try {
+          const baseOrigin = window.location.origin;
+          const res = await fetch(`${baseOrigin}/api/health`);
+          if (!res.ok) return;
+          const health = await res.json();
+          if (health && health.status === 'ok') {
+            const badge = document.getElementById('dbModeBadge');
+            if (badge) badge.textContent = `REST API Express + ${health.database} (${health.runtime})`;
+            const stateRes = await fetch(`${baseOrigin}/api/state`);
+            if (stateRes.ok) {
+              const serverState = await stateRes.json();
+              if (serverState && Array.isArray(serverState.buckets) && serverState.buckets.length > 0) {
+                state = serverState;
+                if (!state.buckets.some((b) => b.name === activeBucketName)) {
+                  activeBucketName = state.buckets[0].name;
+                }
+                renderAll();
+              }
+            }
+          }
+        } catch (err) {
+          // Tetap berjalan normal memakai penyimpanan lokal browser
+        }
+      }
+
+      renderAll();
+      loadStateFromDb();
+      syncWithBackendServer();
+    })();
+  </script>
+</body>
+</html>
